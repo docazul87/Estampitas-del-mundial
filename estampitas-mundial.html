@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="theme-color" content="#c8a84b"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Estampitas"/>
+  <title>Mis Estampitas Mundial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;900&family=Barlow:wght@400;600&display=swap" rel="stylesheet"/>
+
+  <!-- PWA Manifest inline -->
+  <script>
+    const manifestData = {
+      name: "Mis Estampitas del Mundial",
+      short_name: "Estampitas",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#0a0a14",
+      theme_color: "#c8a84b",
+      description: "Controla tus estampitas faltantes del Mundial",
+      icons: [
+        { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%23c8a84b'/%3E%3Ctext x='96' y='130' font-size='110' text-anchor='middle'%3E⚽%3C/text%3E%3C/svg%3E", sizes: "192x192", type: "image/svg+xml" },
+        { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='80' fill='%23c8a84b'/%3E%3Ctext x='256' y='360' font-size='300' text-anchor='middle'%3E⚽%3C/text%3E%3C/svg%3E", sizes: "512x512", type: "image/svg+xml" }
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifestData)], {type: 'application/json'});
+    const manifestURL = URL.createObjectURL(blob);
+    document.write('<link rel="manifest" href="' + manifestURL + '"/>');
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --gold: #c8a84b;
+      --gold-light: #f0d080;
+      --bg: #0a0a14;
+      --bg2: #0d1b2a;
+      --card: #111824;
+      --card-got: #0e2218;
+      --border: #2a2e38;
+      --border-gold: #c8a84b44;
+      --text: #e8e0d0;
+      --text-muted: #88807a;
+      --green: #4aaa6a;
+      --green-bg: #1e5a38;
+      --green-text: #7ddba0;
+    }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      background: linear-gradient(135deg, var(--bg) 0%, var(--bg2) 50%, var(--bg) 100%);
+      font-family: 'Barlow', sans-serif;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    #header {
+      background: linear-gradient(90deg, #b8922a 0%, var(--gold-light) 40%, #b8922a 100%);
+      padding: 14px 16px 12px;
+      text-align: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 20px #0008;
+    }
+    #header .sup { font-size: 10px; letter-spacing: 4px; color: #3a2a00; font-weight: 700; text-transform: uppercase; font-family: 'Barlow Condensed', sans-serif; }
+    #header h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 900; color: #1a0e00; letter-spacing: 1px; line-height: 1; }
+    #header .sub { font-size: 11px; color: #5a3a00; margin-top: 2px; }
+
+    /* PROGRESS */
+    #progress-wrap {
+      padding: 12px 14px 0;
+      flex-shrink: 0;
+    }
+    #progress-box {
+      background: var(--card);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+    #progress-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+    #progress-label { font-size: 12px; color: var(--gold); font-weight: 700; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 1px; }
+    #progress-count { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 900; color: var(--gold-light); }
+    #progress-bar-bg { background: #1e2a38; border-radius: 99px; height: 8px; overflow: hidden; }
+    #progress-bar { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 99px; transition: width .5s ease; }
+    #progress-foot { margin-top: 5px; font-size: 11px; color: var(--text-muted); text-align: right; }
+
+    /* FILTERS */
+    #filters { padding: 10px 14px 0; flex-shrink: 0; display: flex; flex-direction: column; gap: 7px; }
+    #search {
+      background: var(--card); border: 1px solid var(--border-gold); border-radius: 10px;
+      padding: 9px 13px; color: var(--text); font-size: 14px; outline: none; width: 100%;
+      font-family: 'Barlow', sans-serif;
+    }
+    #search::placeholder { color: var(--text-muted); }
+    .filter-row { display: flex; gap: 7px; }
+    #country-select {
+      flex: 1; background: var(--card); border: 1px solid var(--border-gold); border-radius: 10px;
+      padding: 8px 11px; color: var(--text); font-size: 13px; outline: none; font-family: 'Barlow', sans-serif;
+    }
+    #toggle-missing {
+      background: var(--card); border: 1px solid var(--border-gold); border-radius: 10px;
+      padding: 8px 13px; color: var(--gold); font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; font-family: 'Barlow Condensed', sans-serif;
+      letter-spacing: .5px; transition: all .2s;
+    }
+    #toggle-missing.active { background: var(--gold); color: #1a0e00; }
+
+    /* SCROLL AREA */
+    #scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 24px;
+      -webkit-overflow-scrolling: touch;
+    }
+    #scroll::-webkit-scrollbar { width: 3px; }
+    #scroll::-webkit-scrollbar-thumb { background: var(--border-gold); border-radius: 99px; }
+
+    /* COUNTRY GROUP */
+    .group { margin-bottom: 16px; }
+    .group-header {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 7px; padding-bottom: 6px;
+      border-bottom: 1px solid #c8a84b33;
+    }
+    .group-flag { font-size: 20px; }
+    .group-name { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 16px; color: var(--gold-light); letter-spacing: .5px; flex: 1; }
+    .group-count {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+      font-family: 'Barlow Condensed', sans-serif;
+    }
+    .group-count.done { color: var(--green-text); background: #1a3a2a; }
+    .group-count.pending { color: var(--gold); background: #1e1a0a; }
+
+    /* STICKER CARD */
+    .sticker {
+      display: flex; align-items: center; gap: 11px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 13px; margin-bottom: 5px;
+      cursor: pointer; width: 100%; text-align: left;
+      transition: all .2s; -webkit-tap-highlight-color: transparent;
+      position: relative; overflow: hidden;
+    }
+    .sticker.got {
+      background: var(--card-got);
+      border-color: #3a8a5a44;
+    }
+    .sticker:active { transform: scale(0.97); }
+    .num-badge {
+      width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0;
+      background: #1a2030; border: 1.5px solid #3a4050;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 900;
+      color: #6a7090; transition: all .2s;
+    }
+    .sticker.got .num-badge {
+      background: var(--green-bg); border-color: var(--green);
+      color: var(--green-text);
+    }
+    .player-name {
+      flex: 1; font-size: 14px; font-weight: 600; color: #c0c8d8;
+      transition: all .2s;
+    }
+    .sticker.got .player-name {
+      text-decoration: line-through; color: #b0e8c8; opacity: .65;
+    }
+    .check { font-size: 18px; opacity: .15; transition: all .2s; }
+    .sticker.got .check { opacity: 1; }
+
+    /* EMPTY */
+    #empty { text-align: center; color: var(--text-muted); padding: 40px 20px; font-size: 14px; display: none; }
+
+    /* INSTALL BANNER */
+    #install-banner {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(90deg, #b8922a, var(--gold-light));
+      padding: 12px 16px; flex-direction: row; align-items: center;
+      gap: 10px; z-index: 999; box-shadow: 0 -4px 20px #0008;
+    }
+    #install-banner span { flex: 1; font-size: 13px; color: #1a0e00; font-weight: 700; }
+    #install-btn {
+      background: #1a0e00; color: var(--gold-light); border: none;
+      padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 700;
+      cursor: pointer; font-family: 'Barlow Condensed', sans-serif; letter-spacing: .5px;
+    }
+    #dismiss-btn {
+      background: none; border: none; color: #3a2a00; font-size: 18px; cursor: pointer; padding: 0 4px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="header">
+  <div class="sup">⚽ Copa del Mundo</div>
+  <h1>Mis Estampitas</h1>
+  <div class="sub">Álbum de colección</div>
+</div>
+
+<div id="progress-wrap">
+  <div id="progress-box">
+    <div id="progress-top">
+      <span id="progress-label">PROGRESO TOTAL</span>
+      <span id="progress-count">0/0</span>
+    </div>
+    <div id="progress-bar-bg"><div id="progress-bar" style="width:0%"></div></div>
+    <div id="progress-foot" id="progress-foot">0% completado · faltan 0</div>
+  </div>
+</div>
+
+<div id="filters">
+  <input id="search" type="search" placeholder="🔍 Buscar jugador o país..." autocomplete="off"/>
+  <div class="filter-row">
+    <select id="country-select"></select>
+    <button id="toggle-missing">Solo faltantes</button>
+  </div>
+</div>
+
+<div id="scroll">
+  <div id="list"></div>
+  <div id="empty">No hay estampitas que coincidan.</div>
+</div>
+
+<div id="install-banner">
+  <span>📲 Instalar como app en tu Android</span>
+  <button id="install-btn">Instalar</button>
+  <button id="dismiss-btn">✕</button>
+</div>
+
+<script>
+const STICKERS = [
+  {country:"México",num:3,player:"César Montes"},
+  {country:"México",num:4,player:"Jesús Gallardo"},
+  {country:"México",num:9,player:"Raúl Jiménez"},
+  {country:"Bosnia y Herzegovina",num:4,player:"Tarik Muharemović"},
+  {country:"Bosnia y Herzegovina",num:7,player:"Ivan Sunjić"},
+  {country:"Catar",num:2,player:"Sultan Al Brake"},
+  {country:"Catar",num:7,player:"Assim Madibo"},
+  {country:"Catar",num:8,player:"Edmilson Junior"},
+  {country:"Brasil",num:4,player:"Gabriel Magalhães"},
+  {country:"Marruecos",num:11,player:"Brahim Díaz"},
+  {country:"Estados Unidos",num:6,player:"Weston McKennie"},
+  {country:"Estados Unidos",num:9,player:"Christian Pulisic"},
+  {country:"Paraguay",num:2,player:"Gustavo Gómez"},
+  {country:"Paraguay",num:9,player:"Miguel Almirón"},
+  {country:"Australia",num:0,player:"Escudo/Especial"},
+  {country:"Australia",num:3,player:"Aziz Behich"},
+  {country:"Turquía",num:1,player:"Uğurcan Çakır"},
+  {country:"Turquía",num:4,player:"Merih Demiral"},
+  {country:"Curazao",num:3,player:"Sherel Floranus"},
+  {country:"Panamá",num:10,player:"Ismael Díaz"},
+  {country:"Colombia",num:0,player:"Escudo/Especial"},
+  {country:"Colombia",num:2,player:"Dávinson Sánchez"},
+  {country:"Colombia",num:3,player:"Yerry Mina"},
+  {country:"Colombia",num:6,player:"Jefferson Lerma"},
+  {country:"Austria",num:3,player:"Kevin Danso"},
+  {country:"Argelia",num:5,player:"Aïssa Mandi"},
+  {country:"Argentina",num:5,player:"Enzo Fernández"},
+  {country:"Argentina",num:6,player:"Alexis Mac Allister"},
+  {country:"Argentina",num:11,player:"Lautaro Martínez"},
+  {country:"Rep. Dem. del Congo",num:4,player:"Arthur Masuaku"},
+  {country:"Rep. Dem. del Congo",num:5,player:"Chancel Mbemba"},
+  {country:"Rep. Dem. del Congo",num:11,player:"Cédric Bakambu"},
+  {country:"Costa de Marfil",num:4,player:"Evan Ndicka"},
+  {country:"Costa de Marfil",num:5,player:"Willy Boly"},
+  {country:"Ecuador",num:9,player:"Pedro Vite"},
+  {country:"Ecuador",num:10,player:"Gonzalo Plata"},
+  {country:"Suecia",num:2,player:"Isak Hien"},
+  {country:"Suecia",num:5,player:"Lucas Bergvall"},
+  {country:"Suecia",num:6,player:"Yasin Ayari"},
+  {country:"Suecia",num:10,player:"Alexander Isak"},
+  {country:"Túnez",num:2,player:"Montassar Talbi"},
+  {country:"Túnez",num:3,player:"Yassine Meriah"},
+  {country:"Túnez",num:8,player:"Hannibal Mejbri"},
+  {country:"Bélgica",num:0,player:"Escudo/Especial"},
+  {country:"Bélgica",num:2,player:"Arthur Theate"},
+  {country:"Bélgica",num:3,player:"Timothy Castagne"},
+  {country:"Bélgica",num:5,player:"Youri Tielemans"},
+  {country:"Irán",num:2,player:"Shoja Khalilzadeh"},
+  {country:"Irán",num:11,player:"Alireza Jahanbakhsh"},
+  {country:"Nueva Zelanda",num:5,player:"Finn Surman"},
+  {country:"Nueva Zelanda",num:10,player:"Chris Wood"},
+  {country:"España",num:6,player:"Martín Zubimendi"},
+  {country:"España",num:8,player:"Fabián Ruiz"},
+  {country:"Cabo Verde",num:2,player:"Logan Costa"},
+  {country:"Cabo Verde",num:8,player:"Vannick Semedo"},
+  {country:"Arabia Saudí",num:10,player:"Saleh Al Shehri"},
+];
+
+const FLAGS = {
+  "México":"🇲🇽","Bosnia y Herzegovina":"🇧🇦","Catar":"🇶🇦","Brasil":"🇧🇷",
+  "Marruecos":"🇲🇦","Estados Unidos":"🇺🇸","Paraguay":"🇵🇾","Australia":"🇦🇺",
+  "Turquía":"🇹🇷","Curazao":"🇨🇼","Panamá":"🇵🇦","Colombia":"🇨🇴",
+  "Austria":"🇦🇹","Argelia":"🇩🇿","Argentina":"🇦🇷","Rep. Dem. del Congo":"🇨🇩",
+  "Costa de Marfil":"🇨🇮","Ecuador":"🇪🇨","Suecia":"🇸🇪","Túnez":"🇹🇳",
+  "Bélgica":"🇧🇪","Irán":"🇮🇷","Nueva Zelanda":"🇳🇿","España":"🇪🇸",
+  "Cabo Verde":"🇨🇻","Arabia Saudí":"🇸🇦"
+};
+
+const STORAGE_KEY = "estampitas_v1";
+let collected = {};
+try { collected = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch {}
+
+let searchVal = "";
+let countryVal = "Todas";
+let onlyMissing = false;
+
+const countries = ["Todas", ...Array.from(new Set(STICKERS.map(s => s.country)))];
+
+// Populate select
+const sel = document.getElementById("country-select");
+countries.forEach(c => {
+  const o = document.createElement("option");
+  o.value = c; o.textContent = (FLAGS[c] || "") + " " + c;
+  sel.appendChild(o);
+});
+
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(collected)); }
+
+function render() {
+  const list = document.getElementById("list");
+  const empty = document.getElementById("empty");
+
+  const filtered = STICKERS.filter(s => {
+    const key = s.country + "-" + s.num;
+    const q = searchVal.toLowerCase();
+    const matchSearch = s.player.toLowerCase().includes(q) || s.country.toLowerCase().includes(q);
+    const matchCountry = countryVal === "Todas" || s.country === countryVal;
+    const matchMissing = onlyMissing ? !collected[key] : true;
+    return matchSearch && matchCountry && matchMissing;
+  });
+
+  // Group
+  const groups = {};
+  filtered.forEach(s => { if (!groups[s.country]) groups[s.country] = []; groups[s.country].push(s); });
+
+  // Progress
+  const total = STICKERS.length;
+  const done = STICKERS.filter(s => collected[s.country+"-"+s.num]).length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById("progress-count").textContent = done+"/"+total;
+  document.getElementById("progress-bar").style.width = pct+"%";
+  document.getElementById("progress-foot").textContent = pct+"% completado · faltan "+(total-done);
+
+  if (Object.keys(groups).length === 0) {
+    list.innerHTML = ""; empty.style.display = "block"; return;
+  }
+  empty.style.display = "none";
+
+  list.innerHTML = Object.entries(groups).map(([country, stickers]) => {
+    const cDone = stickers.filter(s => collected[s.country+"-"+s.num]).length;
+    const allDone = cDone === stickers.length;
+    return `<div class="group">
+      <div class="group-header">
+        <span class="group-flag">${FLAGS[country]||"🏳️"}</span>
+        <span class="group-name">${country}</span>
+        <span class="group-count ${allDone?'done':'pending'}">${cDone}/${stickers.length}</span>
+      </div>
+      ${stickers.map(s => {
+        const key = s.country+"-"+s.num;
+        const got = !!collected[key];
+        return `<button class="sticker${got?' got':''}" data-key="${key}">
+          <div class="num-badge">#${s.num}</div>
+          <span class="player-name">${s.player}</span>
+          <span class="check">${got?"✅":"⬜"}</span>
+        </button>`;
+      }).join("")}
+    </div>`;
+  }).join("");
+
+  // Events
+  list.querySelectorAll(".sticker").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.key;
+      collected[key] = !collected[key];
+      save(); render();
+    });
+  });
+}
+
+document.getElementById("search").addEventListener("input", e => { searchVal = e.target.value; render(); });
+sel.addEventListener("change", e => { countryVal = e.target.value; render(); });
+document.getElementById("toggle-missing").addEventListener("click", function() {
+  onlyMissing = !onlyMissing;
+  this.classList.toggle("active", onlyMissing);
+  render();
+});
+
+// PWA install prompt
+let deferredPrompt;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById("install-banner").style.display = "flex";
+});
+document.getElementById("install-btn").addEventListener("click", async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const {outcome} = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById("install-banner").style.display = "none";
+  }
+});
+document.getElementById("dismiss-btn").addEventListener("click", () => {
+  document.getElementById("install-banner").style.display = "none";
+});
+
+render();
+
+// Service Worker para offline
+if ("serviceWorker" in navigator) {
+  const swCode = `
+    const CACHE = "estampitas-v1";
+    self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(["."]))));
+    self.addEventListener("fetch", e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+  `;
+  const swBlob = new Blob([swCode], {type: "application/javascript"});
+  const swURL = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swURL);
+}
+</script>
+</body>
+</html>
